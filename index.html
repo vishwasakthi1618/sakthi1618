@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Queen Sume</title>
+    <style>
+        :root {
+            --pink: #f18093;
+            --blossom: #ff4d6d;
+            --rose-dark: #e2405e;
+            --env-color: #ffffff;
+            --purple-glow: #bc13fe;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Large Solid Heart Petals */
+         .blossom {
+            position: absolute;
+            background-color: var(--blossom);
+            /* Size restored to the larger original feel */
+            width: 20px;
+            height: 20px;
+            /* Full solid heart shape */
+            clip-path: path('M10,3.2C8.3,1.3,5.8,1,4.1,2.5c-1.7,1.5-2,4.1-0.5,6.1C5.1,10.5,10,15,10,15s4.9-4.5,6.4-6.4 c1.5-2,1.2-4.6-0.5-6.1c-1.7-1.5-4.2-1.2-5.9,0.7L10,4.3L10,3.2z');
+            opacity: 0.8;
+            pointer-events: none;
+            z-index: 20;
+            animation: fall linear forwards;
+        } 
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(0.8); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* Realistic Butterfly Structure */
+        .butterfly-container {
+            position: absolute;
+            z-index: 15;
+            pointer-events: none;
+            perspective: 500px;
+        }
+
+        .butterfly {
+            position: relative;
+            width: 25px;
+            height: 25px;
+            transform-style: preserve-3d;
+        }
+
+        /* The body of the butterfly */
+        .butterfly-body {
+            position: absolute;
+            top: 8px; left: 11px;
+            width: 3px; height: 12px;
+            background: #333;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .wing {
+            position: absolute;
+            width: 15px; height: 20px;
+            background: linear-gradient(to right, #bc13fe, #9d00ff);
+            filter: drop-shadow(0 0 8px var(--purple-glow));
+            opacity: 0.85;
+            border-radius: 50% 50% 20% 70%;
+        }
+
+        .wing.left {
+            right: 13px;
+            transform-origin: right center;
+            animation: flap-left 0.15s infinite ease-in-out;
+        }
+
+        .wing.right {
+            left: 13px;
+            transform-origin: left center;
+            border-radius: 50% 50% 70% 20%;
+            animation: flap-right 0.15s infinite ease-in-out;
+        }
+        .polaroid-container{
+            width:20px;
+        }
+
+        @keyframes flap-left {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(75deg); }
+        }
+
+        @keyframes flap-right {
+            0%, 100% { transform: rotateY(0deg); }
+            50% { transform: rotateY(-75deg); }
+        }
+
+
+        /* Rest of your Envelope & Letter Styles */
+        .envelope-wrapper { position: relative; width: 320px; height: 220px; cursor: pointer; z-index: 5; }
+        .envelope { position: relative; width: 100%; height: 100%; background: var(--env-color); box-shadow: 0 15px 35px rgba(0,0,0,0.2); z-index: 2; }
+        .envelope::before { content: ''; position: absolute; top: 0; left: 0; z-index: 4; border-left: 160px solid transparent; border-right: 160px solid transparent; border-top: 120px solid #f3f3f3; transform-origin: top; transition: transform 0.6s ease-in-out; }
+        .heart-seal { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); z-index: 5; font-size: 35px; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.1); } }
+        .envelope::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 0; border-left: 160px solid #ffffff; border-right: 160px solid #ffffff; border-top: 110px solid transparent; border-bottom: 110px solid #e0e0e0; z-index: 3; }
+        .envelope-wrapper.open .envelope::before { transform: rotateX(180deg); z-index: 0; }
+        .envelope-wrapper.open .heart-seal { opacity: 0; pointer-events: none; }
+        .letter { position: absolute; bottom: 10px; left: 10px; width: 300px; height: 190px; background: white; padding: 25px; text-align: center; transition: all 1s 0.4s ease-in-out; z-index: 1; box-sizing: border-box; overflow-y: auto; border: 1px solid #f0f0f0; }
+        .envelope-wrapper.open .letter { height: 500px; bottom: 100px; transform: scale(1.1); z-index: 10; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .polaroid-container { width: 100%; height: 160px; margin-bottom: 20px; position: relative; }
+        .polaroid { width: 130px; background: white; padding: 8px 8px 25px 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.15); position: absolute; left: 50%; top:0; transform: translateX(-50%) rotate(-3deg); display: none; border: 1px solid #eee; }
+        .active { display: block; animation: photoFade 0.8s; }
+        .message-part { opacity: 0; transform: translateY(20px); transition: all 1.5s ease; margin-bottom: 20px; color: #444; font-size: 16px; line-height: 1.6; }
+        .reveal { opacity: 1; transform: translateY(0); }
+        video { width: 100%; border-radius: 8px; margin: 20px 0; }
+        h1 { color: var(--rose-dark); margin-top: 0; }
+    </style>
+</head>
+<body>
+
+    <audio id="bgm" loop>
+        <source src="love_story_by_indila.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="envelope-wrapper" onclick="openLetter(this)">
+        <div class="heart-seal">❤️</div>
+        <div class="envelope">
+            <div class="letter" id="letterBody">
+                <h1>To My Queen Sume ❤️</h1>
+                
+                <div class="polaroid-container">
+                    <img src="photo1.jpg" class="polaroid active">
+                    <img src="photo2.jpg" class="polaroid">
+                    <img src="photo3.jpg" class="polaroid">
+                    <img src="photo4.jpg" class="polaroid">
+                    <img src="photo5.jpg" class="polaroid">
+                </div>
+
+                <div class="message-part" id="p1">My dearest Sume, from the moment you entered my life , you turned my world into a beautiful thats not a matter about this if you stay with me i won the world like feel.</div>
+                <div class="message-part" id="p2">I find myself smiling at my phone just thinking about you i love that heart full stupidness . Your voice is my favorite song little cringy but i love to hear true as my heart.</div>
+                <div class="message-part" id="p3">You aren't just my "Pattu"; you are my strength,my love, my peace, and my forever my loves infinite for you thangoooo.</div>
+
+                <video id="myVideo" controls>
+                    <source src="pattu-video.mp4" type="video/mp4">
+                </video>
+                
+                <div class="message-part" id="p4">Happy Valentine's Day, my Queen.</div>
+                <p>Forever Yours, <br> <strong>Sakthi</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bgm');
+        const video = document.getElementById('myVideo');
+
+        function openLetter(element) {
+            if (!element.classList.contains('open')) {
+                element.classList.add('open');
+                audio.play().catch(e => console.log("Audio needs interaction"));
+                
+                // Big burst of hearts
+                for(let i=0; i<30; i++) {
+                    setTimeout(createBlossom, i * 30);
+                }
+
+                setInterval(createBlossom, 400);
+                startSlideshow();
+                revealMessages();
+                setupAudioSync();
+                spawnButterflies();
+            }
+        }
+
+        function revealMessages() {
+            ['p1', 'p2', 'p3', 'p4'].forEach((id, index) => {
+                setTimeout(() => document.getElementById(id).classList.add('reveal'), (index + 1) * 2000);
+            });
+        }
+
+        function setupAudioSync() {
+            video.onplay = () => audio.pause();
+            video.onpause = () => audio.play();
+            video.onended = () => audio.play();
+        }
+
+        function createBlossom() {
+            const blossom = document.createElement('div');
+            blossom.className = 'blossom';
+            blossom.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 10 + 15; // Back to a nice larger size
+            blossom.style.width = size + 'px';
+            blossom.style.height = size + 'px';
+            blossom.style.animationDuration = Math.random() * 4 + 4 + 's';
+            
+            const colors = ['#f18093', '#ff4d6d', '#ff758c', '#fb3640'];
+            blossom.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            document.body.appendChild(blossom);
+            setTimeout(() => blossom.remove(), 8000);
+        }
+
+        function spawnButterflies() {
+            setInterval(() => {
+                const container = document.createElement('div');
+                container.className = 'butterfly-container';
+                
+                container.innerHTML = `
+                    <div class="butterfly">
+                        <div class="butterfly-body"></div>
+                        <div class="wing left"></div>
+                        <div class="wing right"></div>
+                    </div>
+                `;
+                
+                document.body.appendChild(container);
+
+                let posX = -50;
+                let startY = Math.random() * 70 + 10;
+                let time = 0;
+
+                const flight = setInterval(() => {
+                    posX += 2.5;
+                    time += 0.05;
+                    // Realistic floating movement
+                    const posY = startY + (Math.sin(time) * 40);
+                    
+                    container.style.left = posX + 'px';
+                    container.style.top = posY + 'px';
+                    
+                    if (posX > window.innerWidth + 50) {
+                        clearInterval(flight);
+                        container.remove();
+                    }
+                }, 30);
+            }, 6000);
+        }
+
+        let currentSlide = 0;
+        function startSlideshow() {
+            const slides = document.querySelectorAll('.polaroid');
+            setInterval(() => {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
